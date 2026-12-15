@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Logo } from "@/components/barber/Logo";
 import { Button } from "@/components/ui/button";
@@ -68,9 +68,7 @@ function Auth() {
           return;
         }
         toast.success(`Bienvenido, ${res.user!.nombre}`);
-        // Check for pending reservation
-        await handlePendingReservation();
-        // Navigate based on user role if no pending reservation
+        // Navigate based on user role
         if (res.user!.role === "admin") {
           navigate({ to: "/admin", replace: true });
         } else {
@@ -84,24 +82,33 @@ function Auth() {
     return () => {
       // No eliminar nada para mantener persistencia
     };
-  }, [navigate, handlePendingReservation]);
+  }, [navigate]);
 
-  // Función para restaurar reserva pendiente después de login/registro exitoso
-  const handlePendingReservation = useCallback(async () => {
-    const pendingReservation = sessionStorage.getItem("pendingReservation");
-    if (!pendingReservation) return;
-
-    try {
-      const { servicio, fecha, hora } = JSON.parse(pendingReservation);
-      await crearTurno({ servicio, fecha, hora });
-      toast.success("¡Turno reservado!");
-      sessionStorage.removeItem("pendingReservation");
-      navigate({ to: "/mis-turnos" });
-    } catch (err) {
-      toast.error("No se pudo completar la reserva automáticamente. Por favor, inténtalo nuevamente.");
-      sessionStorage.removeItem("pendingReservation");
+  // Restaurar reserva pendiente después del login
+  /*
+  useEffect(() => {
+    if (user) {
+      const pendingReservation = sessionStorage.getItem("pendingReservation");
+      if (pendingReservation) {
+        try {
+          const { servicio, fecha, hora } = JSON.parse(pendingReservation);
+          crearTurno({ servicio, fecha, hora })
+            .then(() => {
+              toast.success("¡Turno reservado!");
+              sessionStorage.removeItem("pendingReservation");
+              navigate({ to: "/mis-turnos" });
+            })
+            .catch((err) => {
+              toast.error("No se pudo completar la reserva automáticamente. Por favor, inténtalo nuevamente.");
+              sessionStorage.removeItem("pendingReservation");
+            });
+        } catch {
+          sessionStorage.removeItem("pendingReservation");
+        }
+      }
     }
-  }, [crearTurno, navigate]);
+  }, [user, navigate]);
+  */
 
   // Renderizar botón de Google cuando el script esté cargado
   useEffect(() => {
@@ -196,9 +203,7 @@ function Auth() {
                     return;
                   }
                   toast.success(`Bienvenido, ${res.user!.nombre}`);
-                  // Check for pending reservation
-                  await handlePendingReservation();
-                  // Navigate based on user role if no pending reservation
+                  // Navigate based on user role
                   if (res.user!.role === "admin") {
                     navigate({ to: "/admin", replace: true });
                   } else {
@@ -247,9 +252,7 @@ function Auth() {
                     return;
                   }
                   toast.success("Cuenta creada correctamente");
-                  // Check for pending reservation
-                  await handlePendingReservation();
-                  // Navigate to mis-turnos after registration if no pending reservation
+                  // Navigate to mis-turnos after registration
                   navigate({ to: "/mis-turnos", replace: true });
                 }}
               >
