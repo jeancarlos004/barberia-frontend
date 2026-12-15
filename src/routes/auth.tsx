@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
+import { crearTurno } from "@/lib/barber-store";
 import { loginWithGoogle } from "@/lib/barber-store";
 
 // Declarar tipo global para Google callback
@@ -82,6 +83,30 @@ function Auth() {
       // No eliminar nada para mantener persistencia
     };
   }, [navigate]);
+
+  // Restaurar reserva pendiente después del login
+  useEffect(() => {
+    if (user) {
+      const pendingReservation = sessionStorage.getItem("pendingReservation");
+      if (pendingReservation) {
+        try {
+          const { servicio, fecha, hora } = JSON.parse(pendingReservation);
+          crearTurno({ servicio, fecha, hora })
+            .then(() => {
+              toast.success("¡Turno reservado!");
+              sessionStorage.removeItem("pendingReservation");
+              navigate({ to: "/mis-turnos" });
+            })
+            .catch((err) => {
+              toast.error("No se pudo completar la reserva automáticamente. Por favor, inténtalo nuevamente.");
+              sessionStorage.removeItem("pendingReservation");
+            });
+        } catch {
+          sessionStorage.removeItem("pendingReservation");
+        }
+      }
+    }
+  }, [user, navigate]);
 
   // Renderizar botón de Google cuando el script esté cargado
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback } from "react";
 
-import { api, ApiError, clearTokens, getAccessToken, setTokens } from "./api";
+import { api, ApiError, clearTokens, getAccessToken, hasValidTokens, setTokens } from "./api";
 
 export type Role = "cliente" | "admin";
 
@@ -354,6 +354,9 @@ export function useDisponibilidad(fecha: string | null, servicioId: string | nul
 }
 
 export async function crearTurno(input: { servicio: string; fecha: string; hora: string }) {
+  if (!hasValidTokens()) {
+    throw new ApiError("Tu sesión ha expirado. Inicia sesión nuevamente para continuar.", 401, null);
+  }
   const raw = await api<Parameters<typeof mapTurno>[0]>("/api/turnos/", {
     method: "POST",
     body: JSON.stringify(input),

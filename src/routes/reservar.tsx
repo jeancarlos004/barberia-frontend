@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import {
+  ApiError,
   crearTurno,
   formatFecha,
   formatHora,
@@ -74,7 +75,18 @@ function Reservar() {
       toast.success("¡Turno reservado!");
       navigate({ to: "/mis-turnos" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo reservar el turno");
+      if (err instanceof ApiError && err.status === 401) {
+        toast.error("Tu sesión ha expirado. Inicia sesión nuevamente para continuar con tu reserva");
+        // Guardar los datos de la reserva para restaurar después del login
+        sessionStorage.setItem("pendingReservation", JSON.stringify({
+          servicio: servicio.id,
+          fecha: fechaKey,
+          hora,
+        }));
+        navigate({ to: "/auth" });
+      } else {
+        toast.error(err instanceof Error ? err.message : "No se pudo confirmar tu reserva. Por favor, inténtalo nuevamente");
+      }
     } finally {
       setBusy(false);
     }

@@ -50,14 +50,24 @@ export function clearTokens() {
   storageRemove(REFRESH_KEY);
 }
 
+export function hasValidTokens(): boolean {
+  const access = storageGet(ACCESS_KEY);
+  const refresh = storageGet(REFRESH_KEY);
+  return !!access && !!refresh;
+}
+
 export function flattenError(body: unknown, fallback = "No se pudo completar la acción.") {
   if (!body) return fallback;
   if (typeof body === "string") return body;
   if (typeof body !== "object") return fallback;
   const o = body as Record<string, unknown>;
   if (typeof o["detail"] === "string") {
-    if (o["detail"].toLowerCase().includes("no active account")) {
+    const detail = o["detail"].toLowerCase();
+    if (detail.includes("no active account")) {
       return "Correo o contraseña incorrectos.";
+    }
+    if (detail.includes("authentication credentials were not provided")) {
+      return "Tu sesión ha expirado. Inicia sesión nuevamente.";
     }
     return o["detail"];
   }
@@ -120,6 +130,8 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     }
     const ok = await refreshInFlight;
     if (ok) return api<T>(path, init, false);
+    // Si el refresh falló, lanzar error con mensaje específico
+    throw new ApiError("Tu sesión ha expirado. Inicia sesión nuevamente para continuar.", 401, null);
   }
 
   const data = await readBody(res);

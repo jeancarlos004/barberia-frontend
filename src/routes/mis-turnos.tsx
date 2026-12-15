@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/barber/SiteHeader";
 import { Button } from "@/components/ui/button";
 import {
   ApiError,
+  crearTurno,
   formatFecha,
   formatHora,
   formatPrecio,
@@ -75,7 +76,12 @@ function MisTurnos() {
       toast.success("¡Turno express reservado!");
       navigate({ to: "/mis-turnos" });
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "No se pudo reservar el turno express");
+      if (err instanceof ApiError && err.status === 401) {
+        toast.error("Tu sesión ha expirado. Inicia sesión nuevamente para continuar");
+        navigate({ to: "/auth" });
+      } else {
+        toast.error(err instanceof ApiError ? err.message : "No se pudo reservar el turno express");
+      }
     } finally {
       setBusy(false);
     }
