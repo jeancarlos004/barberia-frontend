@@ -33,7 +33,7 @@ export const Route = createFileRoute("/auth")({
 
 function Auth() {
   const navigate = useNavigate();
-  const { login, register, isLoading } = useAuth();
+  const { login, register, isLoading, user } = useAuth();
   const [loginData, setLoginData] = useState({ email: "", password: "" });
   const [regData, setRegData] = useState({ nombre: "", email: "", telefono: "", password: "" });
   const [activeTab, setActiveTab] = useState("login");
