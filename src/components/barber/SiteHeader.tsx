@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
+import { PremiumButton } from "@/components/ui/PremiumButton";
 
 const links = [
   { to: "/", label: "Inicio" },
@@ -61,9 +62,9 @@ export function SiteHeader() {
               </Button>
             </>
           ) : (
-            <Button asChild size="sm">
+            <PremiumButton asChild size="sm" variant="gold">
               <Link to="/auth">Ingresar</Link>
-            </Button>
+            </PremiumButton>
           )}
         </div>
       </div>

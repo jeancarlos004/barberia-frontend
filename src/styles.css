@@ -54,37 +54,38 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.16 0.008 60);
-  --foreground: oklch(0.95 0.008 80);
-  --card: oklch(0.2 0.01 60);
-  --card-foreground: oklch(0.95 0.008 80);
-  --popover: oklch(0.2 0.01 60);
-  --popover-foreground: oklch(0.95 0.008 80);
-  --primary: oklch(0.78 0.11 84);
-  --primary-foreground: oklch(0.17 0.01 60);
-  --secondary: oklch(0.26 0.012 60);
-  --secondary-foreground: oklch(0.94 0.008 80);
-  --muted: oklch(0.25 0.01 60);
-  --muted-foreground: oklch(0.7 0.015 75);
-  --accent: oklch(0.3 0.02 70);
-  --accent-foreground: oklch(0.95 0.008 80);
+  /* Paleta BARBERÍA YESIT 2.0 - Premium */
+  --background: oklch(0.12 0.005 60); /* #100E0C - Negro profundo */
+  --foreground: oklch(0.96 0.005 80); /* #F5F5F5 - Blanco cálido */
+  --card: oklch(0.15 0.006 60); /* #171410 - Negro secundario */
+  --card-foreground: oklch(0.96 0.005 80);
+  --popover: oklch(0.15 0.006 60);
+  --popover-foreground: oklch(0.96 0.005 80);
+  --primary: oklch(0.75 0.12 85); /* #D4AE5E - Dorado principal */
+  --primary-foreground: oklch(0.12 0.005 60);
+  --secondary: oklch(0.25 0.01 60);
+  --secondary-foreground: oklch(0.96 0.005 80);
+  --muted: oklch(0.22 0.008 60);
+  --muted-foreground: oklch(0.68 0.02 75); /* #A39B90 - Texto secundario */
+  --accent: oklch(0.82 0.14 88); /* #F5C451 - Dorado luminoso */
+  --accent-foreground: oklch(0.12 0.005 60);
   --destructive: oklch(0.58 0.19 25);
   --destructive-foreground: oklch(0.97 0.01 80);
   --success: oklch(0.62 0.14 150);
-  --success-foreground: oklch(0.16 0.008 60);
-  --warning: oklch(0.78 0.13 75);
-  --warning-foreground: oklch(0.17 0.01 60);
-  --border: oklch(0.32 0.015 65);
-  --input: oklch(0.3 0.015 65);
-  --ring: oklch(0.78 0.11 84);
-  --sidebar: oklch(0.18 0.009 60);
-  --sidebar-foreground: oklch(0.93 0.008 80);
-  --sidebar-primary: oklch(0.78 0.11 84);
-  --sidebar-primary-foreground: oklch(0.17 0.01 60);
-  --sidebar-accent: oklch(0.26 0.014 65);
-  --sidebar-accent-foreground: oklch(0.95 0.008 80);
-  --sidebar-border: oklch(0.3 0.015 65);
-  --sidebar-ring: oklch(0.78 0.11 84);
+  --success-foreground: oklch(0.12 0.005 60);
+  --warning: oklch(0.82 0.14 88);
+  --warning-foreground: oklch(0.12 0.005 60);
+  --border: oklch(0.28 0.012 65); /* #363029 - Bordes oscuros */
+  --input: oklch(0.26 0.012 65);
+  --ring: oklch(0.75 0.12 85);
+  --sidebar: oklch(0.13 0.005 60);
+  --sidebar-foreground: oklch(0.96 0.005 80);
+  --sidebar-primary: oklch(0.75 0.12 85);
+  --sidebar-primary-foreground: oklch(0.12 0.005 60);
+  --sidebar-accent: oklch(0.25 0.014 65);
+  --sidebar-accent-foreground: oklch(0.96 0.005 80);
+  --sidebar-border: oklch(0.28 0.012 65);
+  --sidebar-ring: oklch(0.75 0.12 85);
 }
 
 .dark {
@@ -100,6 +101,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    overflow-x: hidden;
   }
 
   h1,
@@ -121,6 +123,22 @@
   box-shadow: var(--shadow-elite);
 }
 
+@utility premium-card {
+  background-image: linear-gradient(
+    145deg,
+    oklch(0.20 0.012 62) 0%,
+    oklch(0.16 0.01 60) 100%
+  );
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-elite);
+  transition: all 0.3s ease;
+}
+
+.premium-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 32px oklch(0.75 0.12 85 / 0.15);
+}
+
 @utility text-gold {
   background-image: linear-gradient(
     100deg,
@@ -129,4 +147,79 @@
   );
   background-clip: text;
   color: transparent;
+}
+
+/* Animaciones premium */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20px oklch(0.75 0.12 85 / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px oklch(0.75 0.12 85 / 0.5);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s ease-out;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+/* Accessibility improvements */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

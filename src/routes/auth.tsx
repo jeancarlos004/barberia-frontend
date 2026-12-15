@@ -1,14 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { Logo } from "@/components/barber/Logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PremiumButton } from "@/components/ui/PremiumButton";
+import { PremiumCard } from "@/components/ui/PremiumCard";
+import { PremiumInput } from "@/components/ui/PremiumInput";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { Mail, Lock, User, Phone } from "lucide-react";
 import { loginWithGoogle } from "@/lib/barber-store";
 
 // Declarar tipo global para Google callback
@@ -37,6 +39,7 @@ function Auth() {
   const [regData, setRegData] = useState({ nombre: "", email: "", telefono: "", password: "" });
   const [activeTab, setActiveTab] = useState("login");
   const googleButtonRef = useRef<HTMLDivElement>(null);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Cargar Google Identity Services
   useEffect(() => {
@@ -60,6 +63,7 @@ function Auth() {
 
     // Exponer callback globalmente para Google
     (window as any).handleGoogleCallback = async (response: google.credential.GoogleCredentialResponse) => {
+      setIsGoogleLoading(true);
       try {
         const res = await loginWithGoogle(response.credential);
         if (!res.ok) {
@@ -75,6 +79,8 @@ function Auth() {
         }
       } catch (err) {
         toast.error("Error al iniciar sesión con Google");
+      } finally {
+        setIsGoogleLoading(false);
       }
     };
 
@@ -153,12 +159,12 @@ function Auth() {
     navigate({ to: role === "admin" ? "/admin" : "/mis-turnos", replace: true });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-3 py-8 sm:px-4 sm:py-12">
+    <AuthLayout>
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
-          <Logo />
+          <Logo size="large" />
         </div>
-        <div className="surface-elite rounded-xl p-4 sm:rounded-2xl sm:p-6">
+        <PremiumCard variant="glass" className="p-6 sm:p-8">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Iniciar sesión</TabsTrigger>
@@ -167,7 +173,7 @@ function Auth() {
 
             <TabsContent value="login" className="mt-6">
               <form
-                className="space-y-4"
+                className="space-y-5"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const res = await login(loginData.email, loginData.password);
@@ -184,39 +190,55 @@ function Auth() {
                   }
                 }}
               >
-                <Field label="Correo">
-                  <Input
+                <Field label="Correo electrónico">
+                  <PremiumInput
+                    icon={Mail}
                     type="email"
                     required
+                    placeholder="tu@email.com"
                     value={loginData.email}
                     onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                   />
                 </Field>
                 <Field label="Contraseña">
-                  <Input
+                  <PremiumInput
+                    icon={Lock}
                     type="password"
+                    showPasswordToggle={true}
                     required
+                    placeholder="••••••••"
                     value={loginData.password}
                     onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                   />
                 </Field>
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <PremiumButton
+                  type="submit"
+                  className="w-full"
+                  disabled={isLoading}
+                  variant="gold"
+                >
                   {isLoading ? "Entrando…" : "Entrar"}
-                </Button>
+                </PremiumButton>
               </form>
 
               <div className="mt-6 flex items-center gap-4">
-                <div className="flex-1 border-t border-border/60"></div>
+                <div className="flex-1 border-t border-border/40"></div>
                 <span className="text-xs text-muted-foreground">o</span>
-                <div className="flex-1 border-t border-border/60"></div>
+                <div className="flex-1 border-t border-border/40"></div>
               </div>
 
-              <div className="w-full" ref={googleButtonRef as any}></div>
+              <div className="w-full" ref={googleButtonRef as any}>
+                {isGoogleLoading && (
+                  <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
+                    Conectando con Google...
+                  </div>
+                )}
+              </div>
             </TabsContent>
 
             <TabsContent value="registro" className="mt-6">
               <form
-                className="space-y-4"
+                className="space-y-5"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const res = await register(regData);
@@ -230,52 +252,66 @@ function Auth() {
                 }}
               >
                 <Field label="Nombre completo">
-                  <Input
+                  <PremiumInput
+                    icon={User}
                     required
+                    placeholder="Juan Pérez"
                     value={regData.nombre}
                     onChange={(e) => setRegData({ ...regData, nombre: e.target.value })}
                   />
                 </Field>
-                <Field label="Correo">
-                  <Input
+                <Field label="Correo electrónico">
+                  <PremiumInput
+                    icon={Mail}
                     type="email"
                     required
+                    placeholder="tu@email.com"
                     value={regData.email}
                     onChange={(e) => setRegData({ ...regData, email: e.target.value })}
                   />
                 </Field>
                 <Field label="Teléfono">
-                  <Input
+                  <PremiumInput
+                    icon={Phone}
                     required
+                    placeholder="+1 234 567 890"
                     value={regData.telefono}
                     onChange={(e) => setRegData({ ...regData, telefono: e.target.value })}
                   />
                 </Field>
                 <Field label="Contraseña">
-                  <Input
+                  <PremiumInput
+                    icon={Lock}
                     type="password"
+                    showPasswordToggle={true}
                     required
                     minLength={8}
+                    placeholder="Mínimo 8 caracteres"
                     value={regData.password}
                     onChange={(e) => setRegData({ ...regData, password: e.target.value })}
                   />
                 </Field>
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <PremiumButton
+                  type="submit"
+                  className="w-full"
+                  disabled={isLoading}
+                  variant="gold"
+                >
                   {isLoading ? "Creando…" : "Crear cuenta"}
-                </Button>
+                </PremiumButton>
               </form>
             </TabsContent>
           </Tabs>
-        </div>
+        </PremiumCard>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label className="text-sm font-medium text-foreground/90">{label}</Label>
       {children}
     </div>
   );

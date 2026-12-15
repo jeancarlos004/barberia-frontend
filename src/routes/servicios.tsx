@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 
 import { SiteHeader } from "@/components/barber/SiteHeader";
-import { Button } from "@/components/ui/button";
+import { PremiumButton } from "@/components/ui/PremiumButton";
+import { ServiceCard } from "@/components/user/ServiceCard";
 import { formatPrecio, useBarberData, useCurrentUser } from "@/lib/barber-store";
 
 export const Route = createFileRoute("/servicios")({
@@ -28,32 +29,20 @@ function Servicios() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:py-16">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
         <h1 className="font-display text-3xl uppercase sm:text-4xl">Servicios</h1>
         <p className="mt-2 text-muted-foreground">Precios en pesos colombianos.</p>
 
-        <div className="mt-8 space-y-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {servicios.map((s) => (
-            <div
+            <ServiceCard
               key={s.id}
-              className="surface-elite grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-4 py-4 sm:gap-4 sm:px-5"
-            >
-              <div className="min-w-0">
-                <h2 className="font-display text-lg">{s.nombre}</h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Clock className="size-3.5" /> {s.duracion} min
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-base text-primary sm:text-lg">{formatPrecio(s.precio)}</p>
-                <Button asChild size="sm" variant="outline" className="mt-2">
-                  <Link to="/reservar">Reservar</Link>
-                </Button>
-              </div>
-            </div>
+              service={s}
+              onClick={() => window.location.href = "/reservar"}
+            />
           ))}
           {servicios.length === 0 && (
-            <p className="text-muted-foreground">No hay servicios activos por el momento.</p>
+            <p className="text-muted-foreground col-span-full">No hay servicios activos por el momento.</p>
           )}
         </div>
       </main>

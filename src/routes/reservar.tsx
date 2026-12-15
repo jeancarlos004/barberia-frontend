@@ -3,10 +3,14 @@ import { CalendarDays, Check, ChevronLeft, Clock, Crown, Scissors, Tag, Timer, U
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { BackgroundImage } from "@/components/ui/BackgroundImage";
+import { PremiumButton } from "@/components/ui/PremiumButton";
+import { PremiumCard } from "@/components/ui/PremiumCard";
 import { SiteHeader } from "@/components/barber/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import { IMAGES } from "@/lib/design-system";
 import {
   ApiError,
   crearTurno,
@@ -93,9 +97,15 @@ function Reservar() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
+    <BackgroundImage
+      src={IMAGES.banners.booking}
+      overlay={true}
+      overlayColor="oklch(0 0 0 / 0.85)"
+      className="min-h-screen"
+    >
+      <div className="min-h-screen">
+        <SiteHeader />
+        <main className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
         <ol className="mb-8 flex items-center gap-2">
           {pasos.map((p, i) => (
             <li key={p} className="flex flex-1 items-center gap-2">
@@ -117,7 +127,7 @@ function Reservar() {
           ))}
         </ol>
 
-        <div className="surface-elite rounded-xl p-4 sm:rounded-2xl sm:p-6">
+        <div className="premium-card rounded-xl p-4 sm:rounded-2xl sm:p-6">
           {paso === 0 && (
             <>
               <h1 className="font-display text-2xl">Reserva tu turno</h1>
@@ -148,9 +158,9 @@ function Reservar() {
                   );
                 })}
               </div>
-              <Button className="mt-6 w-full" disabled={!servicio} onClick={() => setPaso(1)}>
+              <PremiumButton className="mt-6 w-full" disabled={!servicio} onClick={() => setPaso(1)} variant="gold">
                 Siguiente
-              </Button>
+              </PremiumButton>
             </>
           )}
 
@@ -238,9 +248,9 @@ function Reservar() {
                   .
                 </p>
               )}
-              <Button className="mt-6 w-full" onClick={confirmar} disabled={busy}>
+              <PremiumButton className="mt-6 w-full" onClick={confirmar} disabled={busy} variant="gold">
                 {busy ? "Confirmando…" : "Confirmar turno"}
-              </Button>
+              </PremiumButton>
               <Button variant="ghost" className="mt-2 w-full" onClick={() => setPaso(2)}>
                 <ChevronLeft className="size-4" /> Volver
               </Button>
@@ -248,7 +258,8 @@ function Reservar() {
           )}
         </div>
       </main>
-    </div>
+      </div>
+    </BackgroundImage>
   );
 }
 

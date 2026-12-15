@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Award, Clock, MapPin, Phone, Sparkles, Star } from "lucide-react";
 
-import heroImg from "@/assets/hero-barberia.jpg";
+import { IMAGES } from "@/lib/design-system";
 import { SiteHeader } from "@/components/barber/SiteHeader";
-import { Button } from "@/components/ui/button";
+import { PremiumButton } from "@/components/ui/PremiumButton";
+import { ServiceCard } from "@/components/user/ServiceCard";
 import { useBarberData, useCurrentUser, formatPrecio, DIAS } from "@/lib/barber-store";
 
 export const Route = createFileRoute("/")({
@@ -44,7 +45,7 @@ function Index() {
       <main>
         <section className="relative overflow-hidden">
           <img
-            src={heroImg}
+            src={IMAGES.banners.hero}
             alt="Barbero profesional realizando un corte en Barberia YESIT"
             width={1280}
             height={960}
@@ -52,17 +53,17 @@ function Index() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/30" />
           <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-24 md:py-32">
-            <h1 className="max-w-xl font-display text-4xl leading-[1.05] uppercase sm:text-5xl md:text-6xl">
+            <h1 className="max-w-xl font-display text-4xl leading-[1.05] uppercase sm:text-5xl md:text-6xl animate-fade-in">
               Tu mejor <span className="block text-gold">versión</span> comienza aquí
             </h1>
-            <p className="mt-5 max-w-md text-muted-foreground">
+            <p className="mt-5 max-w-md text-muted-foreground animate-slide-up">
               Reserva tu turno en segundos y disfruta de la experiencia {nombreNegocio}.
             </p>
-            <Button asChild size="lg" className="mt-8">
+            <PremiumButton asChild variant="gold" size="lg" className="mt-8 animate-scale-in">
               <Link to="/reservar">
                 Reservar mi turno <ArrowRight className="size-4" />
               </Link>
-            </Button>
+            </PremiumButton>
 
             <div className="mt-10 grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:gap-8">
               {[
@@ -96,41 +97,37 @@ function Index() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {servicios.length > 0 ? (
               servicios.slice(0, 4).map((servicio) => (
-                <div key={servicio.id} className="surface-elite rounded-xl p-5">
-                  <h3 className="font-display text-lg">{servicio.nombre}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{servicio.duracion} min</p>
-                  <p className="mt-4 text-xl text-primary">{formatPrecio(servicio.precio)}</p>
-                </div>
+                <ServiceCard
+                  key={servicio.id}
+                  service={servicio}
+                  onClick={() => window.location.href = "/reservar"}
+                />
               ))
             ) : (
               // Fallback services if API fails
               <>
-                <div className="surface-elite rounded-xl p-5">
-                  <h3 className="font-display text-lg">Corte Clásico</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">30 min</p>
-                  <p className="mt-4 text-xl text-primary">$20,000</p>
-                </div>
-                <div className="surface-elite rounded-xl p-5">
-                  <h3 className="font-display text-lg">Barba</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">20 min</p>
-                  <p className="mt-4 text-xl text-primary">$15,000</p>
-                </div>
-                <div className="surface-elite rounded-xl p-5">
-                  <h3 className="font-display text-lg">Corte + Barba</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">45 min</p>
-                  <p className="mt-4 text-xl text-primary">$30,000</p>
-                </div>
-                <div className="surface-elite rounded-xl p-5">
-                  <h3 className="font-display text-lg">Corte Premium</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">60 min</p>
-                  <p className="mt-4 text-xl text-primary">$40,000</p>
-                </div>
+                <ServiceCard
+                  service={{ id: "1", nombre: "Corte Clásico", duracion: 30, precio: 20000, activo: true, icono: "scissors" }}
+                  onClick={() => window.location.href = "/reservar"}
+                />
+                <ServiceCard
+                  service={{ id: "2", nombre: "Barba", duracion: 20, precio: 15000, activo: true, icono: "scissors" }}
+                  onClick={() => window.location.href = "/reservar"}
+                />
+                <ServiceCard
+                  service={{ id: "3", nombre: "Corte + Barba", duracion: 45, precio: 30000, activo: true, icono: "crown" }}
+                  onClick={() => window.location.href = "/reservar"}
+                />
+                <ServiceCard
+                  service={{ id: "4", nombre: "Corte Premium", duracion: 60, precio: 40000, activo: true, icono: "crown" }}
+                  onClick={() => window.location.href = "/reservar"}
+                />
               </>
             )}
           </div>
-          <Button asChild variant="outline" className="mt-8">
+          <PremiumButton asChild variant="gold" className="mt-8">
             <Link to="/servicios">Ver todos los servicios</Link>
-          </Button>
+          </PremiumButton>
         </section>
 
         <section className="border-t border-border/60 bg-card/30">
@@ -140,7 +137,7 @@ function Index() {
               {db.schedules.length > 0 ? (
                 // Reordenar: Lunes a Sábado (1-6), luego Domingo (0)
                 [...db.schedules.filter(s => s.dia !== 0).sort((a, b) => a.dia - b.dia), ...db.schedules.filter(s => s.dia === 0)].map((schedule) => (
-                  <div key={schedule.dia} className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div key={schedule.dia} className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>{DIAS[schedule.dia]}</span>
                     {schedule.abierto ? (
                       <span className="text-primary">{schedule.desde} - {schedule.hasta}</span>
@@ -152,31 +149,31 @@ function Index() {
               ) : (
                 // Fallback schedule if API fails
                 <>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Lunes</span>
                     <span className="text-primary">9:00 AM - 7:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Martes</span>
                     <span className="text-primary">9:00 AM - 7:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Miércoles</span>
                     <span className="text-primary">9:00 AM - 7:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Jueves</span>
                     <span className="text-primary">9:00 AM - 7:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Viernes</span>
                     <span className="text-primary">9:00 AM - 7:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Sábado</span>
                     <span className="text-primary">9:00 AM - 6:00 PM</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
+                  <div className="premium-card flex items-center justify-between rounded-lg border border-border/60 px-4 py-3 text-sm">
                     <span>Domingo</span>
                     <span className="text-muted-foreground">Cerrado</span>
                   </div>

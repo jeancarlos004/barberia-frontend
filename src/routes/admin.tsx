@@ -25,6 +25,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { BackgroundImage } from "@/components/ui/BackgroundImage";
 import { EstadoBadge } from "@/components/barber/EstadoBadge";
 import { Logo } from "@/components/barber/Logo";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IMAGES } from "@/lib/design-system";
 import {
   ApiError,
   bloquearCliente,
@@ -139,9 +141,15 @@ function Admin() {
   const titulo = sections.find((s) => s.id === section)!.label;
 
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-5 md:flex">
+    <BackgroundImage
+      src={IMAGES.backgrounds.admin}
+      overlay={true}
+      overlayColor="oklch(0 0 0 / 0.85)"
+      className="min-h-screen"
+    >
+      <div className="flex min-h-screen">
+        {/* Sidebar */}
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-5 md:flex">
         <div className="px-2">
           <Logo />
         </div>
@@ -231,7 +239,7 @@ function Admin() {
               </SheetClose>
             </SheetContent>
           </Sheet>
-          <h1 className="min-w-0 truncate font-display text-xl uppercase sm:text-2xl">{titulo}</h1>
+          <h1 className="min-w-0 truncate font-display text-xl uppercase text-gold sm:text-2xl">{titulo}</h1>
           <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             <Bell className="size-5 text-muted-foreground" />
             <div className="flex items-center gap-3">
@@ -272,7 +280,7 @@ function Admin() {
               </div>
 
               <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-                <section className="surface-elite min-w-0 rounded-xl p-4 sm:p-5">
+                <section className="premium-card min-w-0 rounded-xl p-4 sm:p-5">
                   <h2 className="font-display text-lg uppercase">Turnos de {selected ? formatFecha(fechaSel) : "hoy"}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{selected ? formatFecha(fechaSel) : formatFecha(hoy)}</p>
                   <div className="mt-4">
@@ -284,7 +292,7 @@ function Admin() {
                 </section>
 
                 <div className="space-y-5">
-                  <section className="surface-elite overflow-hidden rounded-xl p-3 sm:p-4">
+                  <section className="premium-card overflow-hidden rounded-xl p-3 sm:p-4">
                     <h2 className="font-display text-lg uppercase">Calendario</h2>
                     <Calendar
                       mode="single"
@@ -293,7 +301,7 @@ function Admin() {
                       className="mt-2"
                     />
                   </section>
-                  <section className="surface-elite rounded-xl p-5">
+                  <section className="premium-card rounded-xl p-5">
                     <h2 className="font-display text-lg uppercase">Bloqueos próximos</h2>
                     <div className="mt-3 space-y-3">
                       {db.blocks
@@ -301,7 +309,7 @@ function Admin() {
                         .sort((a, b) => a.fecha.localeCompare(b.fecha))
                         .slice(0, 4)
                         .map((b) => (
-                          <div key={b.id} className="rounded-lg border border-border px-3 py-2">
+                          <div key={b.id} className="premium-card rounded-lg border border-border px-3 py-2">
                             <p className="text-sm">{formatFecha(b.fecha)}</p>
                             <p className="text-xs text-muted-foreground">
                               {formatHora(b.desde)} - {formatHora(b.hasta)}
@@ -320,17 +328,17 @@ function Admin() {
           )}
 
           {section === "turnos" && (
-            <div className="surface-elite rounded-xl p-3 sm:p-5">
+            <div className="premium-card rounded-xl p-3 sm:p-5">
               <TurnosTable />
             </div>
           )}
 
           {section === "calendario" && (
             <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
-              <div className="surface-elite overflow-hidden rounded-xl p-3 sm:p-4">
+              <div className="premium-card overflow-hidden rounded-xl p-3 sm:p-4">
                 <Calendar mode="single" selected={selected} onSelect={(d) => d && setSelected(d)} />
               </div>
-              <div className="surface-elite min-w-0 rounded-xl p-3 sm:p-5">
+              <div className="premium-card min-w-0 rounded-xl p-3 sm:p-5">
                 <h2 className="font-display text-lg uppercase">{formatFecha(fechaSel)}</h2>
                 <div className="mt-4">
                   <TurnosTable fecha={fechaSel} />
@@ -347,6 +355,7 @@ function Admin() {
         </main>
       </div>
     </div>
+    </BackgroundImage>
   );
 }
 
@@ -369,7 +378,7 @@ function Stat({
   tone: keyof typeof tones;
 }) {
   return (
-    <div className="surface-elite min-w-0 flex-col items-start gap-3 rounded-xl p-4 sm:flex sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+    <div className="premium-card min-w-0 flex-col items-start gap-3 rounded-xl p-4 sm:flex sm:flex-row sm:items-center sm:gap-4 sm:p-5">
       <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg sm:size-11 ${tones[tone]}`}>
         <Icon className="size-5" />
       </span>
@@ -408,7 +417,7 @@ function TurnosTable({ fecha, compact }: { fecha?: string; compact?: boolean }) 
     <>
       <div className="space-y-3 md:hidden">
         {rows.map((a) => (
-          <article key={a.id} className="rounded-lg border border-border bg-background/30 p-4">
+          <article key={a.id} className="premium-card rounded-lg border border-border bg-background/30 p-4">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="min-w-0">
                 <p className="truncate font-medium">{a.clienteNombre}</p>
@@ -435,7 +444,7 @@ function TurnosTable({ fecha, compact }: { fecha?: string; compact?: boolean }) 
         ))}
         {rows.length === 0 && <p className="py-5 text-center text-sm text-muted-foreground">No hay turnos para mostrar</p>}
       </div>
-      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+      <div className="hidden premium-card overflow-x-auto rounded-xl border border-border md:block">
       <table className="w-full text-sm">
         <thead className="bg-secondary/50 text-left text-muted-foreground">
           <tr>
@@ -540,7 +549,7 @@ function ClientesPanel() {
     <>
       <div className="space-y-3 md:hidden">
         {clientes.map((c) => (
-          <article key={c.id} className="rounded-xl border border-border p-4">
+          <article key={c.id} className="premium-card rounded-xl border border-border p-4">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
               <div className="min-w-0">
                 <p className="font-medium">{c.nombre}</p>
@@ -571,7 +580,7 @@ function ClientesPanel() {
         ))}
         {clientes.length === 0 && <p className="py-5 text-center text-sm text-muted-foreground">Aún no hay clientes registrados</p>}
       </div>
-      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+      <div className="hidden premium-card overflow-x-auto rounded-xl border border-border md:block">
       <table className="w-full text-sm">
         <thead className="bg-secondary/50 text-left text-muted-foreground">
           <tr>
@@ -671,7 +680,7 @@ function HorariosPanel() {
         const h = db.schedules.find((s) => s.dia === d);
         if (!h) return null;
         return (
-          <div key={d} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:gap-4">
+          <div key={d} className="premium-card grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:gap-4">
             <span className="min-w-0 sm:w-28">{DIAS[d]}</span>
             <Switch checked={h.abierto} onCheckedChange={(v) => save(d, { abierto: v })} />
             <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:contents">
@@ -713,7 +722,7 @@ function ServiciosPanel() {
   return (
     <div className="space-y-6">
       <form
-        className="surface-elite grid gap-3 rounded-xl p-4 sm:flex sm:flex-wrap sm:items-end"
+        className="premium-card grid gap-3 rounded-xl p-4 sm:flex sm:flex-wrap sm:items-end"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -782,7 +791,7 @@ function ServiciosPanel() {
 
       <div className="space-y-3">
         {db.services.map((s) => (
-          <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:gap-4">
+          <div key={s.id} className="premium-card grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:gap-4">
             <span className="min-w-0 font-display sm:flex-1">{s.nombre}</span>
             <span className="text-sm text-muted-foreground">{s.duracion} min</span>
             <span className="text-primary">{formatPrecio(s.precio)}</span>
@@ -843,7 +852,7 @@ function BloqueosPanel() {
   return (
     <div className="space-y-6">
       <form
-        className="surface-elite grid gap-3 rounded-xl p-4 sm:flex sm:flex-wrap sm:items-end"
+        className="premium-card grid gap-3 rounded-xl p-4 sm:flex sm:flex-wrap sm:items-end"
         onSubmit={async (e) => {
           e.preventDefault();
           try {
@@ -894,7 +903,7 @@ function BloqueosPanel() {
 
       <div className="space-y-3">
         {db.blocks.map((b) => (
-          <div key={b.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+          <div key={b.id} className="premium-card grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-xl border border-border px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
             <span className="min-w-0 sm:flex-1">{formatFecha(b.fecha)}</span>
             <span className="text-sm text-muted-foreground">
               {formatHora(b.desde)} - {formatHora(b.hasta)}
@@ -936,7 +945,7 @@ function ConfigPanel() {
 
   return (
     <form
-      className="surface-elite max-w-xl space-y-4 rounded-xl p-5"
+      className="premium-card max-w-xl space-y-4 rounded-xl p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         try {
