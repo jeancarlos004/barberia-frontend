@@ -85,6 +85,7 @@ function Auth() {
   }, [navigate]);
 
   // Restaurar reserva pendiente después del login
+  /*
   useEffect(() => {
     if (user) {
       const pendingReservation = sessionStorage.getItem("pendingReservation");
@@ -107,6 +108,7 @@ function Auth() {
       }
     }
   }, [user, navigate]);
+  */
 
   // Renderizar botón de Google cuando el script esté cargado
   useEffect(() => {
