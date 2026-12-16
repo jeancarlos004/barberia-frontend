@@ -9,6 +9,7 @@ import { PremiumCard } from "@/components/ui/PremiumCard";
 import { SiteHeader } from "@/components/barber/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { LunchBreakNotification } from "@/components/user/LunchBreakNotification";
 import { cn } from "@/lib/utils";
 import { IMAGES } from "@/lib/design-system";
 import {
@@ -21,6 +22,8 @@ import {
   useBarberData,
   useCurrentUser,
   useDisponibilidad,
+  esHorarioAlmuerzo,
+  coincideConAlmuerzo,
 } from "@/lib/barber-store";
 
 export const Route = createFileRoute("/reservar")({
@@ -60,7 +63,11 @@ function Reservar() {
     serviceId,
     paso === 2,
   );
-  const slots = horasLibres.map((h) => ({ hora: h, disponible: true, motivo: undefined }));
+  // Filtrar horas de almuerzo y horas que coinciden parcialmente con el almuerzo
+  const slots = horasLibres
+    .filter((h) => !esHorarioAlmuerzo(h))
+    .filter((h) => !coincideConAlmuerzo(h, servicio?.duracion || 30))
+    .map((h) => ({ hora: h, disponible: true, motivo: undefined }));
 
   const confirmar = async () => {
     if (!user) {
@@ -69,6 +76,17 @@ function Reservar() {
       return;
     }
     if (!servicio || !fechaKey || !hora) return;
+    
+    // Validar horario de almuerzo
+    if (esHorarioAlmuerzo(hora)) {
+      toast.error("No se pueden reservar turnos durante el horario de almuerzo (12:30 p. m. - 2:00 p. m.)");
+      return;
+    }
+    if (coincideConAlmuerzo(hora, servicio.duracion)) {
+      toast.error("El turno seleccionado coincide parcialmente con el horario de almuerzo (12:30 p. m. - 2:00 p. m.)");
+      return;
+    }
+    
     setBusy(true);
     try {
       await crearTurno({
@@ -126,6 +144,9 @@ function Reservar() {
             </li>
           ))}
         </ol>
+
+        {/* Notificación de horario de almuerzo */}
+        <LunchBreakNotification className="mb-6" />
 
         <div className="premium-card rounded-xl p-4 sm:rounded-2xl sm:p-6">
           {paso === 0 && (

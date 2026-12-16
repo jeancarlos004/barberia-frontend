@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/barber/SiteHeader";
 import { BottomNav } from "@/components/user/BottomNav";
 import { ReservationCard } from "@/components/user/ReservationCard";
 import { ServiceCard } from "@/components/user/ServiceCard";
+import { LunchBreakNotification } from "@/components/user/LunchBreakNotification";
 import { IMAGES } from "@/lib/design-system";
 import {
   ApiError,
@@ -159,6 +160,9 @@ function MisTurnos() {
                   </div>
                 </PremiumCard>
               )}
+
+              {/* Notificación de horario de almuerzo */}
+              <LunchBreakNotification />
 
               {/* Próximos turnos */}
               <div>

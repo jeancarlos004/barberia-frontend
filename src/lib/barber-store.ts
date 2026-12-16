@@ -105,6 +105,31 @@ export const formatHora = (h: string) => {
 export const formatPrecio = (n: number) => `$${Number(n).toLocaleString("es-CO")}`;
 export const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
+// Horario de almuerzo
+const ALMUERZO_INICIO = "12:30";
+const ALMUERZO_FIN = "14:00";
+
+// Función para verificar si una hora está dentro del horario de almuerzo
+export function esHorarioAlmuerzo(hora: string): boolean {
+  const [hh, mm] = hora.split(":").map(Number) as [number, number];
+  const minutos = hh * 60 + mm;
+  const inicioMinutos = 12 * 60 + 30; // 12:30
+  const finMinutos = 14 * 60; // 14:00
+  return minutos >= inicioMinutos && minutos < finMinutos;
+}
+
+// Función para verificar si un turno coincide parcialmente con el almuerzo
+export function coincideConAlmuerzo(hora: string, duracionMinutos: number): boolean {
+  const [hh, mm] = hora.split(":").map(Number) as [number, number];
+  const inicioMinutos = hh * 60 + mm;
+  const finMinutos = inicioMinutos + duracionMinutos;
+  const almuerzoInicio = 12 * 60 + 30; // 12:30
+  const almuerzoFin = 14 * 60; // 14:00
+  
+  // El turno coincide si hay superposición de intervalos
+  return inicioMinutos < almuerzoFin && finMinutos > almuerzoInicio;
+}
+
 function hhmm(value: string) {
   return value.slice(0, 5);
 }
@@ -376,6 +401,10 @@ export async function turnoExpress(servicioId: string) {
   const cupo = await api<{ fecha: string; hora: string }>(
     `/api/disponibilidad/siguiente/?servicio=${servicioId}`,
   );
+  // Validar que el cupo no esté en horario de almuerzo
+  if (esHorarioAlmuerzo(cupo.hora)) {
+    throw new ApiError("No hay turnos disponibles en este momento. El horario de almuerzo es de 12:30 p. m. a 2:00 p. m.", 400, null);
+  }
   return crearTurno({ servicio: servicioId, fecha: cupo.fecha, hora: cupo.hora });
 }
 

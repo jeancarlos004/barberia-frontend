@@ -17,9 +17,8 @@ export const IMAGES = {
   },
   services: {
     corteClasico: '/services/07-corte-clasico.webp',
-    barba: '/services/08-barba.webp',
-    corteBarba: '/services/09-corte-barba.webp',
-    cortePremium: '/services/10-corte-premium.webp',
+    corteBarba: '/services/08-corte-barbapremium.webp',
+    cejas: '/services/09-cejas.png',
   },
   decor: {
     barberpole: '/decor/11-decor-barberpole.webp',

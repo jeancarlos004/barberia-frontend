@@ -14,14 +14,17 @@ export function ServiceCard({ service, onClick, className }: ServiceCardProps) {
   // Mapear servicio a imagen correspondiente
   const getImage = (nombre: string) => {
     const lowerName = nombre.toLowerCase();
+    if (lowerName.includes("ceja")) {
+      return IMAGES.services.cejas;
+    }
     if (lowerName.includes("corte") && lowerName.includes("barba")) {
       return IMAGES.services.corteBarba;
     }
     if (lowerName.includes("barba")) {
-      return IMAGES.services.barba;
+      return IMAGES.services.corteBarba;
     }
     if (lowerName.includes("premium")) {
-      return IMAGES.services.cortePremium;
+      return IMAGES.services.corteBarba;
     }
     return IMAGES.services.corteClasico;
   };
