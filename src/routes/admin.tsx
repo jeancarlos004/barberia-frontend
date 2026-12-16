@@ -55,6 +55,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { IMAGES } from "@/lib/design-system";
 import {
   ApiError,
@@ -713,10 +721,35 @@ function ServiciosPanel() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<Service | null>(null);
   const [form, setForm] = useState({ nombre: "", duracion: 30, precio: 20000 });
+  const [deleting, setDeleting] = useState<Service | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const reset = () => {
     setEditing(null);
     setForm({ nombre: "", duracion: 30, precio: 20000 });
+  };
+
+  const handleDelete = async (service: Service) => {
+    setDeleting(service);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setIsDeleting(true);
+    try {
+      await eliminarServicio(deleting.id);
+      await invalidateBarber(queryClient);
+      toast.success("Servicio eliminado correctamente.");
+      setDeleting(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        toast.error(err.message);
+      } else {
+        toast.error(err instanceof ApiError ? err.message : "No se pudo eliminar el servicio.");
+      }
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -823,15 +856,7 @@ function ServiciosPanel() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={async () => {
-                try {
-                  await eliminarServicio(s.id);
-                  await invalidateBarber(queryClient);
-                  toast.success("Servicio eliminado");
-                } catch (err) {
-                  toast.error(err instanceof ApiError ? err.message : "No se pudo eliminar");
-                }
-              }}
+              onClick={() => handleDelete(s)}
               aria-label="Eliminar servicio"
             >
               <Trash2 className="size-4 text-destructive" />
@@ -839,6 +864,38 @@ function ServiciosPanel() {
           </div>
         ))}
       </div>
+
+      {/* Diálogo de confirmación para eliminar servicio */}
+      <Dialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
+        <DialogContent className="premium-card border-destructive/50">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash2 className="size-5" />
+              ¿Eliminar servicio?
+            </DialogTitle>
+            <DialogDescription>
+              ¿Estás seguro de que deseas eliminar <strong>{deleting?.nombre}</strong>? Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setDeleting(null)}
+              disabled={isDeleting}
+              className="border-primary/50"
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Eliminando..." : "Eliminar servicio"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
